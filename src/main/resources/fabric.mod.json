@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "quickreload",
+  "version": "${version}",
+  "name": "QuickReload",
+  "description": "a quick way to restart Minecraft!",
+  "authors": [
+    "you"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.quickreload.QuickReloadClient"
+    ]
+  },
+  "mixins": [
+    "quickreload.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "icon": "assets/quickreload/icon.png"
+}

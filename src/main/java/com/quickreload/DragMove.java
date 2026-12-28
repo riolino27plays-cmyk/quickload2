@@ -16,8 +16,19 @@ import java.util.Queue;
  * Maximo 14 clics por segundo. Los slots por los que pasas se ponen en cola para no saltarse ninguno.
  */
 public final class DragMove {
-    // 72 ms entre clics -> ~13.9 CPS, nunca mas de 14
-    private static final long INTERVAL_NS = 72_000_000L;
+    // CPS variable: deriva suavemente entre MIN_CPS y MAX_CPS (picos de 9, 10, 11...)
+    private static final double MIN_CPS = 9.0;
+    private static final double MAX_CPS = 11.0;
+    private static final java.util.Random RNG = new java.util.Random();
+    private static double cps = 10.0;
+    private static long interval = 100_000_000L;
+
+    /** Calcula la espera hasta el siguiente clic: el CPS se mueve poco a poco al azar dentro del rango. */
+    private static long nextInterval() {
+        cps += RNG.nextGaussian() * 0.5;
+        cps = Math.max(MIN_CPS, Math.min(MAX_CPS, cps));
+        return (long) (1_000_000_000.0 / cps);
+    }
 
     private static boolean active = false;
     private static long lastClick = 0;
@@ -73,7 +84,7 @@ public final class DragMove {
             }
         }
 
-        if (!pending.isEmpty() && now - lastClick >= INTERVAL_NS) {
+        if (!pending.isEmpty() && now - lastClick >= interval) {
             Slot s = pending.poll();
             ScreenHandler handler = mc.player.currentScreenHandler;
             int slotId = handler.slots.indexOf(s);
@@ -83,6 +94,7 @@ public final class DragMove {
                     && s.canTakeItems(mc.player)) {
                 QuickUtil.shiftClick(mc, s, slotId);
                 lastClick = now;
+                interval = nextInterval();
             }
         }
     }
